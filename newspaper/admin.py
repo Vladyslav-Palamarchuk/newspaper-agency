@@ -3,7 +3,6 @@ from django.contrib.auth.admin import UserAdmin
 from newspaper.models import Newspaper, Redactor, Topic
 
 
-
 @admin.register(Redactor)
 class RedactorAdmin(UserAdmin):
     list_display = UserAdmin.list_display + ("years_of_experience",)
