@@ -5,8 +5,13 @@ from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views import generic
+from django.http import HttpResponseRedirect
 
-from newspaper.forms import TopicSearchForm
+from newspaper.forms import (
+    TopicSearchForm,
+    NewspaperForm,
+    NewspaperSearchForm
+)
 from newspaper.models import Newspaper, Topic
 
 
@@ -62,3 +67,53 @@ class TopicUpdateView(LoginRequiredMixin, generic.UpdateView):
 class TopicDeleteView(LoginRequiredMixin, generic.DeleteView):
     model = Topic
     success_url = reverse_lazy("newspaper:topic-list")
+
+
+class NewspaperListView(LoginRequiredMixin, generic.ListView):
+    model = Newspaper
+    paginate_by = 5
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        context = super().get_context_data(**kwargs)
+        title = self.request.GET.get("title", "")
+        context["search_form"] = NewspaperSearchForm(initial={"title": title})
+        return context
+
+    def get_queryset(self):
+        queryset = Newspaper.objects.select_related("topic")
+        title = self.request.GET.get("title")
+        if title:
+            return queryset.filter(title__icontains=title)
+        return queryset
+
+
+class NewspaperDetailView(LoginRequiredMixin, generic.DetailView):
+    model = Newspaper
+    queryset = Newspaper.objects.select_related("topic").prefetch_related("publishers")
+
+
+class NewspaperCreateView(LoginRequiredMixin, generic.CreateView):
+    model = Newspaper
+    form_class = NewspaperForm
+    success_url = reverse_lazy("newspaper:newspaper-list")
+
+
+class NewspaperUpdateView(LoginRequiredMixin, generic.UpdateView):
+    model = Newspaper
+    form_class = NewspaperForm
+    success_url = reverse_lazy("newspaper:newspaper-list")
+
+
+class NewspaperDeleteView(LoginRequiredMixin, generic.DeleteView):
+    model = Newspaper
+    success_url = reverse_lazy("newspaper:newspaper-list")
+
+
+@login_required
+def toggle_assign_to_newspaper(request, pk):
+    newspaper = Newspaper.objects.get(id=pk)
+    if request.user in newspaper.publishers.all():
+        newspaper.publishers.remove(request.user)
+    else:
+        newspaper.publishers.add(request.user)
+    return HttpResponseRedirect(reverse_lazy("newspaper:newspaper-detail", args=[pk]))
