@@ -10,7 +10,9 @@
   {% if user.is_authenticated %}
   <div class="mb-3 p-2 bg-secondary bg-opacity-25 rounded">
     <small class="text-secondary d-block">Editor:</small>
-    <span class="fw-bold">{{ user.get_username }}</span>
+    <a href="{% url 'newspaper:redactor-detail' pk=user.id %}" class="text-white fw-bold text-decoration-none">
+      {{ user.get_username }}
+    </a>
     <form method="post" action="{% url 'logout' %}" class="mt-2">
       {% csrf_token %}
       <button type="submit" class="btn btn-sm btn-outline-danger w-100">
@@ -43,7 +45,7 @@
       </a>
     </li>
     <li class="nav-item mb-1">
-      <a href="#" class="nav-link text-white">
+      <a href="{% url 'newspaper:redactor-list' %}" class="nav-link text-white">
         <i class="bi bi-people me-2"></i>Redactors
       </a>
     </li>

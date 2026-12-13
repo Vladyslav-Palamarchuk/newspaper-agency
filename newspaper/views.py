@@ -10,7 +10,10 @@ from django.http import HttpResponseRedirect
 from newspaper.forms import (
     TopicSearchForm,
     NewspaperForm,
-    NewspaperSearchForm
+    NewspaperSearchForm,
+    RedactorCreationForm,
+    RedactorExperienceUpdateForm,
+    RedactorSearchForm,
 )
 from newspaper.models import Newspaper, Topic
 
@@ -117,3 +120,47 @@ def toggle_assign_to_newspaper(request, pk):
     else:
         newspaper.publishers.add(request.user)
     return HttpResponseRedirect(reverse_lazy("newspaper:newspaper-detail", args=[pk]))
+
+
+class RedactorListView(LoginRequiredMixin, generic.ListView):
+    model = get_user_model()
+    paginate_by = 5
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        context = super().get_context_data(**kwargs)
+        username = self.request.GET.get("username", "")
+        context["search_form"] = RedactorSearchForm(initial={"username": username})
+        return context
+
+    def get_queryset(self):
+        queryset = get_user_model().objects.all()
+        username = self.request.GET.get("username")
+        if username:
+            return queryset.filter(username__icontains=username)
+        return queryset
+
+
+class RedactorDetailView(LoginRequiredMixin, generic.DetailView):
+    model = get_user_model()
+    queryset = (
+        get_user_model()
+        .objects.all()
+        .prefetch_related("newspapers__topic")
+    )
+
+
+class RedactorCreateView(LoginRequiredMixin, generic.CreateView):
+    model = get_user_model()
+    form_class = RedactorCreationForm
+    success_url = reverse_lazy("newspaper:redactor-list")
+
+
+class RedactorUpdateView(LoginRequiredMixin, generic.UpdateView):
+    model = get_user_model()
+    form_class = RedactorExperienceUpdateForm
+    success_url = reverse_lazy("newspaper:redactor-list")
+
+
+class RedactorDeleteView(LoginRequiredMixin, generic.DeleteView):
+    model = get_user_model()
+    success_url = reverse_lazy("newspaper:redactor-list")

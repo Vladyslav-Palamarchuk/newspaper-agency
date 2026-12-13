@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2">
+    <i class="bi bi-people me-2 text-primary"></i>Editorial Staff
+  </h1>
+  <a href="{% url 'newspaper:redactor-create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i>Hire new redactor
+  </a>
+</div>
+
+<form method="get" action="" class="row g-2 mb-4">
+  <div class="col-auto">
+    {{ search_form|crispy }}
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-secondary">
+      <i class="bi bi-search me-1"></i>Search
+    </button>
+  </div>
+</form>
+
+{% if redactor_list %}
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+        <tr>
+          <th scope="col" class="ps-3">ID</th>
+          <th scope="col">Username</th>
+          <th scope="col">Full name</th>
+          <th scope="col">Experience</th>
+          <th scope="col" class="text-center">Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for redactor in redactor_list %}
+        <tr>
+          <td class="ps-3 text-muted fw-bold">{{ redactor.id }}</td>
+          <td>
+            <a href="{% url 'newspaper:redactor-detail' pk=redactor.id %}"
+               class="text-decoration-none fw-bold text-dark">
+              {{ redactor.username }}
+            </a>
+            {% if user == redactor %}
+            <span class="badge bg-success ms-1">Me</span>
+            {% endif %}
+          </td>
+          <td>{{ redactor.first_name }} {{ redactor.last_name }}</td>
+          <td>
+                    <span class="badge bg-light text-dark border">
+                      <i class="bi bi-briefcase me-1 text-primary"></i>{{ redactor.years_of_experience }} years
+                    </span>
+          </td>
+          <td class="text-center">
+            <a href="{% url 'newspaper:redactor-update' pk=redactor.id %}"
+               class="btn btn-sm btn-outline-secondary me-1">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'newspaper:redactor-delete' pk=redactor.id %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">
+  <i class="bi bi-info-circle me-2"></i>No redactors found matching your criteria.
+</div>
+{% endif %}
+{% endblock %}
