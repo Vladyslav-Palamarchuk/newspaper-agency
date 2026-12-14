@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
+
 from newspaper.models import Newspaper
 
 
@@ -11,7 +12,7 @@ class TopicSearchForm(forms.Form):
         label="",
         widget=forms.TelInput(
             attrs={"placeholder": "Search by topic name..."}
-        )
+        ),
     )
 
 
@@ -43,9 +44,7 @@ class RedactorSearchForm(forms.Form):
         max_length=255,
         required=False,
         label="",
-        widget=forms.TextInput(
-            attrs={"placeholder": "Search by username..."}
-        ),
+        widget=forms.TextInput(attrs={"placeholder": "Search by username..."}),
     )
 
 

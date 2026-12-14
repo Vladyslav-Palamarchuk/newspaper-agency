@@ -1,19 +1,18 @@
-from django.shortcuts import render
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views import generic
-from django.http import HttpResponseRedirect
 
 from newspaper.forms import (
-    TopicSearchForm,
     NewspaperForm,
     NewspaperSearchForm,
     RedactorCreationForm,
     RedactorExperienceUpdateForm,
     RedactorSearchForm,
+    TopicSearchForm,
 )
 from newspaper.models import Newspaper, Topic
 
@@ -31,7 +30,7 @@ def index(request: HttpRequest) -> HttpResponse:
         "num_newspapers": num_newspapers,
         "num_topics": num_topics,
         "num_redactors": num_redactors,
-        "num_visits": num_visits
+        "num_visits": num_visits,
     }
 
     return render(request, "newspaper/index.html", context=context)
@@ -92,7 +91,9 @@ class NewspaperListView(LoginRequiredMixin, generic.ListView):
 
 class NewspaperDetailView(LoginRequiredMixin, generic.DetailView):
     model = Newspaper
-    queryset = Newspaper.objects.select_related("topic").prefetch_related("publishers")
+    queryset = Newspaper.objects.select_related("topic").prefetch_related(
+        "publishers"
+    )
 
 
 class NewspaperCreateView(LoginRequiredMixin, generic.CreateView):
@@ -119,7 +120,9 @@ def toggle_assign_to_newspaper(request, pk):
         newspaper.publishers.remove(request.user)
     else:
         newspaper.publishers.add(request.user)
-    return HttpResponseRedirect(reverse_lazy("newspaper:newspaper-detail", args=[pk]))
+    return HttpResponseRedirect(
+        reverse_lazy("newspaper:newspaper-detail", args=[pk])
+    )
 
 
 class RedactorListView(LoginRequiredMixin, generic.ListView):
@@ -129,7 +132,9 @@ class RedactorListView(LoginRequiredMixin, generic.ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         context = super().get_context_data(**kwargs)
         username = self.request.GET.get("username", "")
-        context["search_form"] = RedactorSearchForm(initial={"username": username})
+        context["search_form"] = RedactorSearchForm(
+            initial={"username": username}
+        )
         return context
 
     def get_queryset(self):
@@ -143,9 +148,7 @@ class RedactorListView(LoginRequiredMixin, generic.ListView):
 class RedactorDetailView(LoginRequiredMixin, generic.DetailView):
     model = get_user_model()
     queryset = (
-        get_user_model()
-        .objects.all()
-        .prefetch_related("newspapers__topic")
+        get_user_model().objects.all().prefetch_related("newspapers__topic")
     )
 
 

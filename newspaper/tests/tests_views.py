@@ -43,7 +43,9 @@ class SearchTests(TestCase):
             content="Sunny weather...",
             topic=topic,
         )
-        response = self.client.get(NEWSPAPER_LIST_URL, {"title": "Intelligence"})
+        response = self.client.get(
+            NEWSPAPER_LIST_URL, {"title": "Intelligence"}
+        )
         self.assertIn(newspaper1, response.context["newspaper_list"])
         self.assertNotIn(newspaper2, response.context["newspaper_list"])
 

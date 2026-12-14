@@ -17,7 +17,9 @@ class ModelTests(TestCase):
             last_name="Doe",
             years_of_experience=5,
         )
-        expected_str = f"{redactor.username} ({redactor.first_name} {redactor.last_name})"
+        expected_str = (
+            f"{redactor.username} ({redactor.first_name} {redactor.last_name})"
+        )
         self.assertEqual(str(redactor), expected_str)
 
     def test_create_redactor_with_experience(self):
