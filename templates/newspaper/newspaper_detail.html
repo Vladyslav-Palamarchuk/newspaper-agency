@@ -35,15 +35,18 @@
         <i class="bi bi-people me-2 text-primary"></i>Article Publishers
       </h3>
 
-      {% if user in newspaper.publishers.all %}
-      <a href="{% url 'newspaper:toggle-newspaper-assign' pk=newspaper.id %}" class="btn btn-danger">
-        <i class="bi bi-person-dash me-1"></i>Delete me from publishers
-      </a>
-      {% else %}
-      <a href="{% url 'newspaper:toggle-newspaper-assign' pk=newspaper.id %}" class="btn btn-success">
-        <i class="bi bi-person-plus me-1"></i>Assign me as publisher
-      </a>
-      {% endif %}
+      <form method="post" action="{% url 'newspaper:toggle-newspaper-assign' pk=newspaper.id %}">
+        {% csrf_token %}
+        {% if user in newspaper.publishers.all %}
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-person-dash me-1"></i>Delete me from publishers
+        </button>
+        {% else %}
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-person-plus me-1"></i>Assign me as publisher
+        </button>
+        {% endif %}
+      </form>
     </div>
 
     <hr>

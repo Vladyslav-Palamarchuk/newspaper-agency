@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse_lazy
@@ -66,9 +66,15 @@ class TopicUpdateView(LoginRequiredMixin, generic.UpdateView):
     success_url = reverse_lazy("newspaper:topic-list")
 
 
-class TopicDeleteView(LoginRequiredMixin, generic.DeleteView):
+class TopicDeleteView(
+    LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
+):
     model = Topic
     success_url = reverse_lazy("newspaper:topic-list")
+    raise_exception = True
+
+    def test_func(self):
+        return self.request.user.is_staff
 
 
 class NewspaperListView(LoginRequiredMixin, generic.ListView):
@@ -114,12 +120,15 @@ class NewspaperDeleteView(LoginRequiredMixin, generic.DeleteView):
 
 
 @login_required
-def toggle_assign_to_newspaper(request, pk):
+def toggle_assign_to_newspaper(
+    request: HttpRequest, pk: int
+) -> HttpResponseRedirect:
     newspaper = Newspaper.objects.get(id=pk)
-    if request.user in newspaper.publishers.all():
-        newspaper.publishers.remove(request.user)
-    else:
-        newspaper.publishers.add(request.user)
+    if request.method == "POST":
+        if request.user in newspaper.publishers.all():
+            newspaper.publishers.remove(request.user)
+        else:
+            newspaper.publishers.add(request.user)
     return HttpResponseRedirect(
         reverse_lazy("newspaper:newspaper-detail", args=[pk])
     )
@@ -163,7 +172,19 @@ class RedactorUpdateView(LoginRequiredMixin, generic.UpdateView):
     form_class = RedactorExperienceUpdateForm
     success_url = reverse_lazy("newspaper:redactor-list")
 
+    def test_func(self):
+        return (
+            self.request.user == self.get_object()
+            or self.request.user.is_staff
+        )
 
-class RedactorDeleteView(LoginRequiredMixin, generic.DeleteView):
+
+class RedactorDeleteView(
+    LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
+):
     model = get_user_model()
     success_url = reverse_lazy("newspaper:redactor-list")
+    raise_exception = True
+
+    def test_func(self):
+        return self.request.user.is_staff
