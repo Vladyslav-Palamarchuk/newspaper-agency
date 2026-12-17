@@ -6,20 +6,25 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('newspaper', '0001_initial'),
+        ("newspaper", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='newspaper',
-            name='publishers',
-            field=models.ManyToManyField(related_name='newspapers', to=settings.AUTH_USER_MODEL),
+            model_name="newspaper",
+            name="publishers",
+            field=models.ManyToManyField(
+                related_name="newspapers", to=settings.AUTH_USER_MODEL
+            ),
         ),
         migrations.AlterField(
-            model_name='newspaper',
-            name='topic',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='newspapers', to='newspaper.topic'),
+            model_name="newspaper",
+            name="topic",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="newspapers",
+                to="newspaper.topic",
+            ),
         ),
     ]
