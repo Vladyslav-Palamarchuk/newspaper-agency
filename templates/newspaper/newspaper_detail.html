@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="badge bg-primary fs-6">
+          <i class="bi bi-tag me-1"></i>{{ newspaper.topic.name }}
+        </span>
+      <small class="text-muted">Published: {{ newspaper.published_date }}</small>
+    </div>
+
+    <h1 class="display-6 fw-bold mb-3">{{ newspaper.title }}</h1>
+    <hr>
+
+    <div class="article-content fs-5 text-secondary mb-4">
+      {{ newspaper.content|linebreaks }}
+    </div>
+
+    <div class="border-top pt-3">
+      <a href="{% url 'newspaper:newspaper-update' pk=newspaper.id %}" class="btn btn-outline-secondary me-2">
+        <i class="bi bi-pencil me-1"></i>Edit article
+      </a>
+      <a href="{% url 'newspaper:newspaper-delete' pk=newspaper.id %}" class="btn btn-outline-danger">
+        <i class="bi bi-trash me-1"></i>Delete article
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="h4 mb-0">
+        <i class="bi bi-people me-2 text-primary"></i>Article Publishers
+      </h3>
+
+      <form method="post" action="{% url 'newspaper:toggle-newspaper-assign' pk=newspaper.id %}">
+        {% csrf_token %}
+        {% if user in newspaper.publishers.all %}
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-person-dash me-1"></i>Delete me from publishers
+        </button>
+        {% else %}
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-person-plus me-1"></i>Assign me as publisher
+        </button>
+        {% endif %}
+      </form>
+    </div>
+
+    <hr>
+
+    {% if newspaper.publishers.all %}
+    <div class="row g-3">
+      {% for redactor in newspaper.publishers.all %}
+      <div class="col-md-6 col-lg-4">
+        <div class="p-3 border rounded bg-light">
+          <h6 class="fw-bold mb-1 text-primary">
+            <i class="bi bi-person-badge me-1"></i>{{ redactor.username }}
+          </h6>
+          <p class="mb-1 text-muted small">
+            <strong>Name:</strong> {{ redactor.first_name }} {{ redactor.last_name }}
+          </p>
+          <p class="mb-0 text-muted small">
+            <strong>Experience:</strong> {{ redactor.years_of_experience }} years
+          </p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No publishers assigned to this article yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

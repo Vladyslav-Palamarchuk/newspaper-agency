@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-person-circle display-4 text-primary me-3"></i>
+        <div>
+          <h1 class="h3 fw-bold mb-1">
+            {{ redactor.username }}
+            {% if user == redactor %}
+            <span class="badge bg-success fs-6 align-middle ms-1">Me</span>
+            {% endif %}
+          </h1>
+          <p class="text-muted mb-0">
+            <i class="bi bi-person me-1"></i>{{ redactor.first_name }} {{ redactor.last_name }}
+            {% if redactor.email %}
+            <span class="mx-2">•</span>
+            <i class="bi bi-envelope me-1"></i>{{ redactor.email }}
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-3 mt-md-0">
+        <a href="{% url 'newspaper:redactor-update' pk=redactor.id %}" class="btn btn-outline-secondary me-2">
+          <i class="bi bi-pencil me-1"></i>Update experience
+        </a>
+        <a href="{% url 'newspaper:redactor-delete' pk=redactor.id %}" class="btn btn-outline-danger">
+          <i class="bi bi-trash me-1"></i>Fire redactor
+        </a>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="d-flex align-items-center">
+      <span class="fs-6 text-muted me-2">Work experience:</span>
+      <span class="badge bg-primary fs-6">
+          <i class="bi bi-briefcase me-1"></i>{{ redactor.years_of_experience }} years
+        </span>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <h3 class="h4 mb-3">
+      <i class="bi bi-journal-text me-2 text-primary"></i>Published Articles
+    </h3>
+
+    <hr>
+
+    {% if redactor.newspapers.all %}
+    <div class="list-group list-group-flush">
+      {% for newspaper in redactor.newspapers.all %}
+      <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+        <div>
+          <a href="{% url 'newspaper:newspaper-detail' pk=newspaper.id %}"
+             class="text-decoration-none fw-bold fs-5 text-dark">
+            {{ newspaper.title }}
+          </a>
+          <div class="small text-muted mt-1">
+            Published: {{ newspaper.published_date }}
+          </div>
+        </div>
+        <span class="badge bg-info text-dark">
+                <i class="bi bi-tag me-1"></i>{{ newspaper.topic.name }}
+              </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">This redactor hasn't published any articles yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+<div class="d-flex flex-column h-100">
+  <a href="{% url 'newspaper:index' %}"
+     class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+    <i class="bi bi-newspaper fs-4 me-2 text-warning"></i>
+    <span class="fs-5 fw-bold">Daily News</span>
+  </a>
+
+  <hr class="text-secondary">
+
+  {% if user.is_authenticated %}
+  <div class="mb-3 p-2 bg-secondary bg-opacity-25 rounded">
+    <small class="text-secondary d-block">Editor:</small>
+    <a href="{% url 'newspaper:redactor-detail' pk=user.id %}" class="text-white fw-bold text-decoration-none">
+      {{ user.get_username }}
+    </a>
+    <form method="post" action="{% url 'logout' %}" class="mt-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+        <i class="bi bi-box-arrow-right me-1"></i>Logout
+      </button>
+    </form>
+  </div>
+  {% else %}
+  <div class="mb-3">
+    <a href="{% url 'login' %}" class="btn btn-sm btn-primary w-100">
+      <i class="bi bi-box-arrow-in-right me-1"></i>Login
+    </a>
+  </div>
+  {% endif %}
+
+  <ul class="nav nav-pills flex-column mb-auto">
+    <li class="nav-item mb-1">
+      <a href="{% url 'newspaper:index' %}" class="nav-link text-white">
+        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+      </a>
+    </li>
+    <li class="nav-item mb-1">
+      <a href="{% url 'newspaper:topic-list' %}" class="nav-link text-white">
+        <i class="bi bi-tags me-2"></i>Topics
+      </a>
+    </li>
+    <li class="nav-item mb-1">
+      <a href="{% url 'newspaper:newspaper-list' %}" class="nav-link text-white">
+        <i class="bi bi-file-earmark-text me-2"></i>Newspapers
+      </a>
+    </li>
+    <li class="nav-item mb-1">
+      <a href="{% url 'newspaper:redactor-list' %}" class="nav-link text-white">
+        <i class="bi bi-people me-2"></i>Redactors
+      </a>
+    </li>
+  </ul>
+</div>
